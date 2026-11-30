@@ -13,8 +13,8 @@ window.CONFIG = {
   },
 
   ceremony: {
-    datetime: '2026-12-27T16:00:00+07:00',    // (tạm) giờ Việt Nam, dùng cho đồng hồ đếm ngược
-    timeLabel: '16:00 · Thứ Bảy, 27/12/2026', // (tạm) dòng hiển thị
+    datetime: '2026-12-27T13:00:00+07:00',    // giờ 13:00 đúng; NGÀY (tạm). Giờ Việt Nam, dùng cho đồng hồ đếm ngược
+    timeLabel: '13:00 · Thứ Bảy, 27/12/2026', // giờ đúng; ngày (tạm)
     countdownFrom: '2026-11-15T00:00:00+07:00', // mốc 0% của thanh tiến trình
     venue: 'Trường Đại học Giao thông Vận tải TP.HCM',
     address: '02 Võ Oanh, P. Thạnh Mỹ Tây, TP. Hồ Chí Minh',
