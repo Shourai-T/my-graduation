@@ -145,7 +145,8 @@
     const R = C.rsvp || {};
     if (!R.action || !R.nameEntry) { done(); return; }
     const body = new URLSearchParams();
-    body.set(R.nameEntry, name);
+    // no "Tham dự" question in the form: mark a decline in the name so it can't be read as a yes
+    body.set(R.nameEntry, !attend && !R.answerEntry ? name + ' (không tham dự)' : name);
     if (R.guestEntry) body.set(R.guestEntry, guest);
     if (R.answerEntry) body.set(R.answerEntry, attend ? 'Có' : 'Không');
     sending = true; yes.disabled = no.disabled = true; err.style.display = 'none';

@@ -95,4 +95,19 @@ export default [
     expect: true,
     code: async () => !window.CONFIG.music ? getComputedStyle(document.getElementById('musicBtn')).display === 'none' : true,
   },
+  {
+    name: 'form without a "Tham dự" question: a decline is marked in the name so it never looks like a yes',
+    reducedMotion: true,
+    expect: { yes: 'Hân', no: 'Hân (không tham dự)' },
+    code: async () => {
+      Object.assign(window.CONFIG.rsvp, { action: 'https://docs.google.com/forms/d/e/TEST/formResponse', nameEntry: 'entry.1', guestEntry: 'entry.2', answerEntry: '' });
+      const bodies = []; window.fetch = (u, o) => { bodies.push(new URLSearchParams(String(o.body))); return Promise.resolve(new Response(null)); };
+      document.getElementById('enterBtn').click(); await sleep(100);
+      const n = document.getElementById('rsvpName'), y = document.getElementById('rsvpYes'), no = document.getElementById('rsvpNo');
+      n.value = 'Hân'; y.click(); await sleep(50);
+      y.disabled = no.disabled = false; n.readOnly = false;     // second guest on the same page, for the test
+      no.click(); await sleep(50);
+      return { yes: bodies[0]?.get('entry.1'), no: bodies[1]?.get('entry.1') };
+    },
+  },
 ];
