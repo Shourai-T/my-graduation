@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Thiệp mời tốt nghiệp</title>
+  <meta name="theme-color" content="#0b0f14">
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="term" class="term">
+  <header id="titlebar" class="titlebar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="tb-title"><span id="shellUser">tuan</span>@graduation: ~</span>
+  </header>
+
+  <main class="screen">
+    <section id="boot" class="boot" aria-label="Khởi động">
+      <p class="muted">Đang khởi động graduation.sh ...</p>
+      <p><span class="ok">[ OK ]</span> Tải 4 năm đại học</p>
+      <p><span class="ok">[ OK ]</span> Bảo vệ đồ án</p>
+      <pre class="doodle" aria-hidden="true">   _/\_
+  (____)
+    ||</pre>
+      <div id="title" class="title">
+        <p class="cyan bold">graduation.sh v2026</p>
+        <h1><span class="green">Lễ Tốt Nghiệp</span> <span class="amber">2026</span></h1>
+      </div>
+      <p id="prompt" class="prompt"><span class="ps">$</span> <span class="cyan">sudo</span> graduate --guest "<span data-guest>Bạn</span>"<span class="cursor" aria-hidden="true"></span></p>
+      <button id="enterBtn" class="btn btn-enter" type="button"><span class="key">[ Enter ]</span> Mở thiệp</button>
+    </section>
+
+    <div id="out" class="out">
+      <section id="s-invite" class="sec" data-cmd="cat loi-moi.txt">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">cat loi-moi.txt</span></p>
+        <div class="res">
+          <p class="muted">&gt; Xác thực khách mời: <span data-guest>Bạn</span> <span class="ok">✓</span></p>
+          <div class="box">
+            <p>Trân trọng kính mời</p>
+            <p id="inviteGuest" class="guest amber" data-guest>Bạn</p>
+            <p>đến dự Lễ Tốt Nghiệp của</p>
+            <p class="grad bold" data-fill="graduate.name">Nguyễn Anh Tuấn</p>
+            <p class="muted"><span data-fill="graduate.major">Kỹ sư Công nghệ Thông tin</span> · <span data-fill="graduate.cohort">Khóa 2022 – 2026</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-photo" class="sec" data-cmd="open anh-tot-nghiep.jpg">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">open anh-tot-nghiep.jpg</span></p>
+        <div class="res">
+          <figure class="photo">
+            <div id="photoFrame" class="photo-frame"><span class="photo-empty" aria-hidden="true">[ ảnh ]</span></div>
+            <figcaption class="muted small">anh-tot-nghiep.jpg</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="s-time" class="sec" data-cmd="cat thoi-gian.txt">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">cat thoi-gian.txt</span></p>
+        <div class="res"><p class="big amber bold" data-fill="ceremony.timeLabel">16:00 · Thứ Bảy, 27/12/2026</p></div>
+      </section>
+
+      <section id="s-uptime" class="sec" data-cmd="uptime --until le-tot-nghiep">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">uptime --until le-tot-nghiep</span></p>
+        <div class="res">
+          <p id="cdText" class="countdown">còn -- ngày --:--:--</p>
+          <p class="bar"><span id="cdBar" class="cyan">[░░░░░░░░░░░░░░░░]</span> <span id="cdPct">0%</span></p>
+        </div>
+      </section>
+
+      <section id="s-place" class="sec" data-cmd="cat dia-diem.txt">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">cat dia-diem.txt</span></p>
+        <div class="res">
+          <p class="big bold" data-fill="ceremony.venue">Hội trường A</p>
+          <p data-fill="ceremony.address">97 Võ Văn Tần, P. Xuân Hòa, TP.HCM</p>
+          <a id="placeMap" class="btn btn-link" href="#" target="_blank" rel="noopener">[ Mở Google Maps ↗ ]</a>
+        </div>
+      </section>
+
+      <section id="s-parking" class="sec" data-cmd="ls ./bai-giu-xe/">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">ls ./bai-giu-xe/</span></p>
+        <div class="res"><ol id="parkingList" class="parking"></ol></div>
+      </section>
+
+      <section id="s-rsvp" class="sec" data-cmd="./rsvp.sh">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">./rsvp.sh</span></p>
+        <div class="res">
+          <p>Bạn sẽ tham dự chứ? <span class="muted">[Y/n]</span></p>
+          <label class="sr-only" for="rsvpName">Tên của bạn</label>
+          <input id="rsvpName" class="input" type="text" maxlength="60" autocomplete="name" placeholder="Tên của bạn">
+          <button id="rsvpYes" class="btn btn-primary" type="button"><span class="key">[ Y ]</span> Có, mình sẽ đến</button>
+          <button id="rsvpNo" class="btn" type="button"><span class="key">[ n ]</span> Không đến được</button>
+          <p id="rsvpResult" class="result green" role="status" aria-live="polite"></p>
+          <p id="rsvpErr" class="err" role="alert">&gt; Lỗi mạng: chưa gửi được. Bạn kiểm tra mạng rồi bấm lại nhé.</p>
+        </div>
+      </section>
+
+      <section id="s-exit" class="sec" data-cmd="exit">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">exit</span></p>
+        <div class="res">
+          <p class="big">Hẹn gặp <span data-guest>Bạn</span> tại buổi lễ! <span class="red">♥</span></p>
+          <p id="contacts" class="muted">Liên hệ: 0788 713 056 (Tuấn)</p>
+          <p class="muted small italic">Process completed with exit code 0</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<audio id="bgm" loop preload="none"></audio>
+<button id="musicBtn" class="music-btn" type="button" aria-label="Bật/tắt nhạc nền" aria-pressed="false">[♪ OFF]</button>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
