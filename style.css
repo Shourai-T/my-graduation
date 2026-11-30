@@ -118,6 +118,8 @@ pre { font-family: var(--mono); }
 .parking { list-style: none; counter-reset: p; }
 .parking li { counter-increment: p; padding: 10px 0 4px 30px; position: relative; }
 .parking li::before { content: counter(p) ')'; position: absolute; left: 0; top: 12px; color: var(--muted); }
+.parking li.empty { padding-left: 0; }
+.parking li.empty::before { content: none; }
 .parking .p-name { font-size: 16px; font-weight: 700; }
 .parking .p-sub { color: var(--muted); font-size: 13px; }
 .parking .btn-link { margin-top: 6px; }

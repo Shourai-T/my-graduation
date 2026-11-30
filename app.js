@@ -20,7 +20,7 @@
 
   const list = $('parkingList');
   if (!C.parking || !C.parking.length) {
-    const li = document.createElement('li'); li.className = 'muted'; li.textContent = '(trống)'; list.appendChild(li);
+    const li = document.createElement('li'); li.className = 'muted empty'; li.textContent = '(đang cập nhật)'; list.appendChild(li);
   } else {
     C.parking.forEach(p => {
       const li = document.createElement('li');

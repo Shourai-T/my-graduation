@@ -7,33 +7,27 @@ window.CONFIG = {
   shellUser: 'tuan',
 
   graduate: {
-    name: 'Nguyễn Anh Tuấn',                  // (tạm)
-    major: 'Kỹ sư Công nghệ Thông tin',        // (tạm)
-    cohort: 'Khóa 2022 – 2026',                // (tạm)
+    name: 'Nguyễn Anh Tuấn',
+    major: 'Cử nhân Công nghệ Thông tin',
+    cohort: 'Khóa K22',
   },
 
   ceremony: {
     datetime: '2026-12-27T16:00:00+07:00',    // (tạm) giờ Việt Nam, dùng cho đồng hồ đếm ngược
     timeLabel: '16:00 · Thứ Bảy, 27/12/2026', // (tạm) dòng hiển thị
     countdownFrom: '2026-11-15T00:00:00+07:00', // mốc 0% của thanh tiến trình
-    venue: 'Hội trường A',                     // (tạm)
-    address: '97 Võ Văn Tần, P. Xuân Hòa, TP.HCM', // (tạm)
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=10.7763284,106.6902291', // (tạm)
+    venue: 'Trường Đại học Giao thông Vận tải TP.HCM',
+    address: '02 Võ Oanh, P. Thạnh Mỹ Tây, TP. Hồ Chí Minh',
+    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tr%C6%B0%E1%BB%9Dng%20%C4%90%E1%BA%A1i%20h%E1%BB%8Dc%20Giao%20th%C3%B4ng%20V%E1%BA%ADn%20t%E1%BA%A3i%20TP.HCM%2C%2002%20V%C3%B5%20Oanh%2C%20Th%E1%BA%A1nh%20M%E1%BB%B9%20T%C3%A2y%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh',
   },
 
   contacts: [
-    { name: 'Tuấn', phone: '0788 713 056' },   // (tạm)
+    { name: 'Tuấn', phone: '0788 713 056' },
+    { name: 'Liên', phone: '0786 913 373' },
   ],
 
-  // bãi giữ xe: xoá hết phần tử nếu không cần, phần này sẽ ghi "(trống)"
-  parking: [                                   // (tạm)
-    { name: 'Bãi giữ xe gần Ngân hàng OCB', address: '123 – 127 Võ Văn Tần', walk: 'đi bộ 1 phút',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=10.7758197,106.6897977' },
-    { name: 'Bãi giữ xe Công viên Tao Đàn', address: 'Đường Trương Định', walk: 'đi bộ 4 phút',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=10.7756656,106.6922168' },
-    { name: 'Bãi giữ xe Cung VH Lao Động', address: '55B Nguyễn Thị Minh Khai', walk: 'đi bộ 5 phút',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=10.7763541,106.693126' },
-  ],
+  // bãi giữ xe: { name, address, walk, mapUrl }. Để trống = ghi "(đang cập nhật)"
+  parking: [],   // chưa có thông tin bãi giữ xe gần trường
 
   // ảnh tốt nghiệp, ví dụ 'images/anh-tot-nghiep.jpg'. Để trống = khung ảnh trống.
   photo: '',
