@@ -46,6 +46,12 @@ pre { font-family: var(--mono); }
 .boot p { font-size: 13px; }
 .doodle { color: var(--muted); font-size: 13px; line-height: 1.2; margin: 18px 0 8px; }
 .title { margin-bottom: 22px; }
+.banner {
+  /* 65 columns of figlet art; JetBrains Mono glyphs are 0.6em wide, so size the font to fit the column */
+  font-size: min(15px, calc((min(100vw, 640px) - 38px) / 39.2));
+  line-height: 1.15; white-space: pre; overflow: hidden; font-weight: 600; margin-bottom: 4px;
+}
+.ver { font-size: 12px; margin-bottom: 10px; }
 .title h1 { font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
 .prompt { font-size: 14px; margin-bottom: 16px; word-break: break-word; }
 
