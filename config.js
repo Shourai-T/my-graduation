@@ -47,11 +47,11 @@ window.CONFIG = {
   //   guestEntry  = entry.<số> của câu "Tên trên thiệp" (có thể để trống)
   //   answerEntry = entry.<số> của câu "Tham dự" (Có/Không) (có thể để trống)
   // Để trống action = chỉ hiện lời cảm ơn, không gửi đi đâu.
-  // form "Tuấn mời lễ tốt nghiệp" (chưa có câu "Tham dự": người từ chối sẽ được ghi "(không tham dự)" sau tên)
+  // form "Tuấn mời lễ tốt nghiệp"
   rsvp: {
     action: 'https://docs.google.com/forms/d/e/1FAIpQLSdio1u4Iqg3BwPXqfV0OKF1gFjGnyLjnYbzy-rjiAc0pD9_zw/formResponse',
     nameEntry: 'entry.1644083795',    // "Tên"
     guestEntry: 'entry.1211237400',   // "Tên trên thiệp"
-    answerEntry: '',                  // thêm câu "Tham dự" vào form rồi điền entry.<số> ở đây
+    answerEntry: 'entry.453776636',   // "Tham dự" (trắc nghiệm: Có / Không)
   },
 };
