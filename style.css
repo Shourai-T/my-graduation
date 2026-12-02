@@ -108,7 +108,28 @@ pre { font-family: var(--mono); }
   aspect-ratio: 4 / 5; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
   background: #0b1118; display: flex; align-items: center; justify-content: center;
 }
-.photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-frame { position: relative; }
+.photo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ascii-photo {
+  position: absolute; inset: 0; margin: 0; overflow: hidden; white-space: pre;
+  font-family: var(--mono); line-height: 1; letter-spacing: 0; color: var(--green);
+  text-shadow: 0 0 6px rgba(63, 220, 122, 0.45);
+}
+.decode { text-align: center; margin-top: 4px; }
+
+/* idea 1: code rain overlay */
+.rain {
+  position: fixed; inset: 0; z-index: 60; background: rgba(11, 15, 20, 0.97);
+  display: flex; align-items: center; justify-content: center; transition: opacity 0.4s ease;
+}
+.rain canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rain.out { opacity: 0; }
+.rain-name {
+  position: relative; padding: 10px 18px; max-width: calc(100% - 24px); text-align: center; word-break: break-word;
+  font-weight: 700; color: #eafff1; background: rgba(11, 15, 20, 0.78); border: 1px solid rgba(63, 220, 122, 0.5); border-radius: 6px;
+  text-shadow: 0 0 12px rgba(63, 220, 122, 0.9), 0 0 2px #3fdc7a; opacity: 0; transition: opacity 0.3s ease;
+}
+.rain-name.on { opacity: 1; }
 .photo-empty { color: var(--muted); }
 .photo figcaption { text-align: center; margin-top: 8px; }
 

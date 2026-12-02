@@ -34,11 +34,19 @@
 
   $('contacts').textContent = 'Liên hệ: ' + (C.contacts || []).map(c => c.phone + ' (' + c.name + ')').join(' · ');
 
-  if (C.photo) {
+  /* photo: shown as ASCII art first, then decoded row by row into the real image (see decodePhoto) */
+  let photoImg = null;
+  const photoReady = new Promise(resolve => {
+    if (!C.photo) { resolve(null); return; }
     const img = new Image(); img.alt = 'Ảnh tốt nghiệp của ' + C.graduate.name; img.decoding = 'async';
-    img.onload = () => { const f = $('photoFrame'); f.textContent = ''; f.appendChild(img); };
+    img.onload = () => {
+      const f = $('photoFrame'); f.textContent = ''; f.appendChild(img);
+      if (!reduced.matches) img.style.clipPath = 'inset(0 0 100% 0)';
+      photoImg = img; resolve(img);
+    };
+    img.onerror = () => resolve(null);
     img.src = C.photo;
-  }
+  });
 
   /* ─── countdown ─── */
   window.tickCountdown = function () {
@@ -97,10 +105,94 @@
     if (r.bottom > innerHeight - 70) scrollBy({ top: r.bottom - innerHeight + 90, behavior: reduced.matches ? 'auto' : 'smooth' });
   }
 
+  /* ─── idea 1: code rain that resolves into the guest's name ─── */
+  function codeRain(name) {
+    return new Promise(done => {
+      const ov = document.createElement('div'); ov.id = 'rain'; ov.className = 'rain'; ov.setAttribute('aria-hidden', 'true');
+      const cv = document.createElement('canvas'), label = document.createElement('div'); label.id = 'rainName'; label.className = 'rain-name';
+      ov.append(cv, label); document.body.appendChild(ov);
+      const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+      const FS = 15, cols = Math.ceil(W / FS), drops = Array.from({ length: cols }, () => Math.random() * H / FS * 0.6 - 8);
+      const speed = Array.from({ length: cols }, () => 0.7 + Math.random() * 0.8);
+      const CH = '01{}[]<>/\\;:=+-*#$%&abcdef0123456789';
+      const rnd = () => CH[Math.floor(Math.random() * CH.length)];
+      g.font = '600 ' + FS + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
+      label.style.fontSize = Math.min(46, (W - 48) / (Math.max(4, name.length) * 0.6)) + 'px';
+      const RAIN = 2600, START = 700, STEP = Math.min(90, 900 / Math.max(1, name.length));
+      const t0 = performance.now();
+      (function frame(now) {
+        const t = now - t0;
+        g.fillStyle = 'rgba(11, 15, 20, 0.16)'; g.fillRect(0, 0, W, H);
+        for (let i = 0; i < cols; i++) {
+          const y = drops[i] * FS;
+          g.fillStyle = '#c9ffd9'; g.fillText(rnd(), i * FS, y);
+          g.fillStyle = '#3fdc7a'; g.fillText(rnd(), i * FS, y - FS);
+          drops[i] += speed[i];
+          if (y > H && Math.random() > 0.95) drops[i] = -Math.random() * 10;
+        }
+        // the guest's name "decrypts": random characters settle into the real letters one by one
+        if (t > START) {
+          label.classList.add('on');
+          label.textContent = [...name].map((c, i) => c === ' ' || t > START + 400 + i * STEP ? c : rnd()).join('');
+        }
+        if (t < RAIN) requestAnimationFrame(frame);
+        else {
+          label.textContent = name;
+          ov.classList.add('out');
+          setTimeout(() => { ov.style.display = 'none'; ov.remove(); done(); }, 420);
+        }
+      })(t0);
+    });
+  }
+
+  /* ─── idea 2: the photo appears as ASCII art, then decodes into the real image ─── */
+  async function decodePhoto() {
+    const img = await Promise.race([photoReady, sleep(3000).then(() => photoImg)]);
+    if (!img) return;
+    const frame = $('photoFrame'), status = $('decodeStatus');
+    if (reduced.matches) { img.style.clipPath = 'none'; return; }
+    const W = frame.clientWidth, H = frame.clientHeight;
+    const COLS = 58, fs = W / (COLS * 0.6), ROWS = Math.floor(H / fs);
+    // sample the photo like object-fit: cover into a COLS x ROWS grid of brightness values
+    const c = document.createElement('canvas'); c.width = COLS; c.height = ROWS;
+    const g = c.getContext('2d');
+    const ir = img.naturalWidth / img.naturalHeight, fr = COLS * 0.6 / ROWS;
+    let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+    if (ir > fr) { sw = sh * fr; sx = (img.naturalWidth - sw) / 2; } else { sh = sw / fr; sy = (img.naturalHeight - sh) / 2; }
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, COLS, ROWS);
+    let text = '';
+    try {
+      const d = g.getImageData(0, 0, COLS, ROWS).data, RAMP = ' .:-=+*#%@';
+      for (let y = 0; y < ROWS; y++) {
+        let line = '';
+        for (let x = 0; x < COLS; x++) {
+          const k = (y * COLS + x) * 4, lum = (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255;
+          line += RAMP[Math.min(RAMP.length - 1, Math.floor(lum * RAMP.length))];
+        }
+        text += line + '\n';
+      }
+    } catch (e) { img.style.clipPath = 'none'; return; }   // pixels not readable (other host): just show the photo
+    const pre = document.createElement('pre'); pre.id = 'asciiPhoto'; pre.className = 'ascii-photo'; pre.setAttribute('aria-hidden', 'true');
+    pre.style.fontSize = fs + 'px'; pre.textContent = text;
+    frame.insertBefore(pre, img);
+    status.hidden = false; status.textContent = '> decoding... 0%';
+    await sleep(900);
+    const DUR = 1900, t0 = performance.now();
+    await new Promise(res => (function step(now) {
+      const p = Math.min(1, (now - t0) / DUR), rows = Math.floor(p * ROWS);
+      img.style.clipPath = 'inset(0 0 ' + ((1 - rows / ROWS) * 100).toFixed(2) + '% 0)';
+      status.textContent = '> decoding... ' + Math.round(p * 100) + '%';
+      if (p < 1) requestAnimationFrame(step); else res();
+    })(t0));
+    img.style.clipPath = 'none';
+    status.textContent = '> decoding... 100% ✓';
+  }
+
   async function printAll() {
     for (const sec of secs) {
       const t = sec.querySelector('.cmd-text'), cmd = sec.dataset.cmd;
-      if (reduced.matches) { t.textContent = cmd; sec.classList.add('printed'); continue; }
+      if (reduced.matches) { t.textContent = cmd; sec.classList.add('printed'); if (sec.id === 's-photo') decodePhoto(); continue; }
       t.textContent = '';
       sec.classList.add('typing', 'printed');
       const cur = document.createElement('span'); cur.className = 'cursor'; cur.setAttribute('aria-hidden', 'true');
@@ -112,6 +204,7 @@
       sec.classList.remove('typing');
       await sleep(60);
       follow(sec);
+      if (sec.id === 's-photo') await decodePhoto();
       await sleep(320);
     }
   }
@@ -122,7 +215,8 @@
     $('enterBtn').style.display = 'none';
     const pc = document.querySelector('#prompt .cursor'); if (pc) pc.remove();
     playMusic();
-    printAll();
+    if (reduced.matches) printAll();
+    else codeRain(guest).then(printAll);
   }
   $('enterBtn').addEventListener('click', open);
   document.addEventListener('keydown', e => {

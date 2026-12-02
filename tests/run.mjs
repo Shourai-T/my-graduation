@@ -1,15 +1,30 @@
 // Headless browser checks for index.html (terminal invitation) — no dependencies.
 // Usage: node tests/run.mjs [t1 t2 ...]   (default: all tests/t*.mjs)
-// Each test file default-exports [{ name, viewport:[w,h], reducedMotion?, expect, code: async () => result }].
+// Each test file default-exports [{ name, viewport:[w,h], reducedMotion?, noJS?, query?, config?, expect, code }].
+// `config` is merged into window.CONFIG before app.js runs (e.g. { photo: 'tests/fixtures/portrait.jpg' }).
 import { spawn } from 'node:child_process';
-import { readdirSync, mkdtempSync } from 'node:fs';
+import { readdirSync, mkdtempSync, readFile } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const pageUrl = pathToFileURL(join(here, '..', 'index.html')).href;
+// serve the site over http (same origin), so canvas can read image pixels like on the real host
+const root = join(here, '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg' };
+const server = createServer((req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
+  if (path.startsWith('..')) { res.writeHead(403).end(); return; }
+  readFile(join(root, path || 'index.html'), (err, buf) => {
+    if (err) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(buf);
+  });
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const pageUrl = `http://127.0.0.1:${server.address().port}/index.html`;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 9333 + Math.floor(Math.random() * 500);
 
@@ -55,6 +70,11 @@ for (const f of files) {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: w < 768 });
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: tc.reducedMotion ? 'reduce' : 'no-preference' }] });
     await send('Emulation.setScriptExecutionDisabled', { value: !!tc.noJS });
+    let cfgScript = null;
+    if (tc.config) {
+      const src = `(() => { const O = ${JSON.stringify(tc.config)}; let c; Object.defineProperty(window, 'CONFIG', { configurable: true, get: () => c, set: v => { c = Object.assign(v, O); } }); })();`;
+      cfgScript = (await send('Page.addScriptToEvaluateOnNewDocument', { source: src })).result?.identifier;
+    }
     events.length = 0;
     const l = loaded(); await send('Page.navigate', { url: pageUrl + (tc.query ?? '') }); await l;
     // page scripts never ran for a noJS test; re-enable so our check itself can be evaluated
@@ -64,11 +84,12 @@ for (const f of files) {
     const errs = events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails.exception?.description ?? e.params.exceptionDetails.text);
     const got = r.result?.exceptionDetails ? { error: r.result.exceptionDetails.exception?.description } : r.result?.result?.value;
     const ok = isDeepStrictEqual(got, tc.expect) && !errs.length;
+    if (cfgScript) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: cfgScript });
     ok ? pass++ : fail++;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${f.replace('.mjs', '')} › ${tc.name} [${w}x${h}${tc.reducedMotion ? ' reduced' : ''}]`);
     if (!ok) { console.log('   expected:', JSON.stringify(tc.expect)); console.log('   got:     ', JSON.stringify(got)); if (errs.length) console.log('   page errors:', errs); }
   }
 }
 console.log(`\n${pass}/${pass + fail} passed`);
-ws.close(); chrome.kill();
+ws.close(); chrome.kill(); server.close();
 process.exit(fail ? 1 : 0);

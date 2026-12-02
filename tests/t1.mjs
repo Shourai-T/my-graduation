@@ -31,15 +31,15 @@ export default [
     },
   },
   {
-    name: 'Enter with motion: commands type out one by one and everything is printed within 15s',
+    name: 'Enter with motion: commands type out one by one and everything is printed within 25s (incl. code rain)',
     expect: { midway: true, done: true },
     code: async () => {
       document.getElementById('enterBtn').click();
-      await sleep(400);
+      await sleep(3400);   // after the code rain
       const secs = [...document.querySelectorAll('#out .sec')];
       const midway = !secs.at(-1).classList.contains('printed');
       const fin = s => s.classList.contains('printed') && !s.classList.contains('typing');
-      for (let i = 0; i < 150 && !secs.every(fin); i++) await sleep(100);
+      for (let i = 0; i < 250 && !secs.every(fin); i++) await sleep(100);
       return { midway, done: secs.every(s => fin(s) && s.querySelector('.cmd-text').textContent === s.dataset.cmd) };
     },
   },
