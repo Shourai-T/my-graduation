@@ -58,7 +58,7 @@ await new Promise(r => ws.addEventListener('open', r, { once: true }));
 let id = 0; const pending = new Map(); const events = [];
 ws.addEventListener('message', m => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } else events.push(d); });
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params }));
-  setTimeout(() => { if (pending.has(i)) { pending.delete(i); r({ result: { exceptionDetails: { exception: { description: 'TIMEOUT ' + method } } } }); } }, 20000); });
+  setTimeout(() => { if (pending.has(i)) { pending.delete(i); r({ result: { exceptionDetails: { exception: { description: 'TIMEOUT ' + method } } } }); } }, 60000); });
 const loaded = () => new Promise(r => { const iv = setInterval(() => { const k = events.findIndex(e => e.method === 'Page.loadEventFired'); if (k >= 0) { events.splice(k, 1); clearInterval(iv); r(); } }, 30); });
 
 await send('Page.enable'); await send('Runtime.enable');

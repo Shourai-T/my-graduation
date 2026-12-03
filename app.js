@@ -97,7 +97,8 @@
 
   /* ─── Enter: print the sections one by one ─── */
   const secs = [...document.querySelectorAll('#out .sec')];
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const SPEED = Math.min(1, Math.max(0.05, Number(C.speed) || 1));   // 1 = normal; tests lower it
+  const sleep = ms => new Promise(r => setTimeout(r, ms * SPEED));
   let opened = false;
 
   function follow(el) {
@@ -119,7 +120,7 @@
       const rnd = () => CH[Math.floor(Math.random() * CH.length)];
       g.font = '600 ' + FS + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
       label.style.fontSize = Math.min(46, (W - 48) / (Math.max(4, name.length) * 0.6)) + 'px';
-      const RAIN = 2600, START = 700, STEP = Math.min(90, 900 / Math.max(1, name.length));
+      const RAIN = 2600 * SPEED, START = 700 * SPEED, STEP = Math.min(90, 900 / Math.max(1, name.length)) * SPEED;
       const t0 = performance.now();
       (function frame(now) {
         const t = now - t0;
@@ -134,7 +135,7 @@
         // the guest's name "decrypts": random characters settle into the real letters one by one
         if (t > START) {
           label.classList.add('on');
-          label.textContent = [...name].map((c, i) => c === ' ' || t > START + 400 + i * STEP ? c : rnd()).join('');
+          label.textContent = [...name].map((c, i) => c === ' ' || t > START + 400 * SPEED + i * STEP ? c : rnd()).join('');
         }
         if (t < RAIN) requestAnimationFrame(frame);
         else {
@@ -178,7 +179,7 @@
     frame.insertBefore(pre, img);
     status.hidden = false; status.textContent = '> decoding... 0%';
     await sleep(900);
-    const DUR = 1900, t0 = performance.now();
+    const DUR = 1900 * SPEED, t0 = performance.now();
     await new Promise(res => (function step(now) {
       const p = Math.min(1, (now - t0) / DUR), rows = Math.floor(p * ROWS);
       img.style.clipPath = 'inset(0 0 ' + ((1 - rows / ROWS) * 100).toFixed(2) + '% 0)';
@@ -223,33 +224,107 @@
     if (e.key === 'Enter' && !opened && !(e.target.closest && e.target.closest('input, button, a'))) open();
   });
 
-  /* ─── RSVP → Google Form ─── */
-  const yes = $('rsvpYes'), no = $('rsvpNo'), nameEl = $('rsvpName'), result = $('rsvpResult'), err = $('rsvpErr');
+  /* ─── RSVP → Google Form, shown as a CI/CD pipeline ─── */
+  const yes = $('rsvpYes'), no = $('rsvpNo'), nameEl = $('rsvpName'), result = $('rsvpResult'), err = $('rsvpErr'), pipe = $('pipeline');
   let sending = false;
-  function answer(attend) {
-    if (sending) return;
-    const name = nameEl.value.trim();
-    if (!name) { nameEl.classList.add('invalid'); nameEl.focus(); return; }
-    nameEl.classList.remove('invalid');
-    const done = () => {
-      result.textContent = attend ? '> Đã ghi nhận: ' + name + ' sẽ tham dự ✓' : '> Đã ghi nhận. Cảm ơn ' + name + ' ♥';
-      err.style.display = 'none';
-      yes.disabled = no.disabled = true; nameEl.readOnly = true;
-    };
+  const SPIN = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+  const when = (() => {
+    const d = new Date(C.ceremony.datetime), p2 = n => String(n).padStart(2, '0');
+    // show the ceremony's own Vietnam time, whatever the visitor's timezone
+    const v = new Date(d.getTime() + (7 * 60 + d.getTimezoneOffset()) * 6e4);
+    return { day: p2(v.getDate()) + '/' + p2(v.getMonth() + 1), time: p2(v.getHours()) + ':' + p2(v.getMinutes()) };
+  })();
+
+  function addStep(label) {
+    const el = document.createElement('p'); el.className = 'step run';
+    const icon = document.createElement('span'); icon.className = 'st-icon'; icon.textContent = SPIN[0];
+    const lab = document.createElement('span'); lab.className = 'st-label'; lab.textContent = label;
+    const dots = document.createElement('span'); dots.className = 'st-dots'; dots.setAttribute('aria-hidden', 'true'); dots.textContent = '.'.repeat(60);
+    const val = document.createElement('span'); val.className = 'st-val';
+    el.append(icon, lab, dots, val); pipe.appendChild(el);
+    let k = 0; const timer = reduced.matches ? 0 : setInterval(() => { icon.textContent = SPIN[++k % SPIN.length]; }, 80);
+    const end = (cls, mark, v) => { clearInterval(timer); el.classList.remove('run'); el.classList.add(cls); icon.textContent = mark; val.textContent = v; };
+    if (!reduced.matches) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return { ok: v => end('ok', '✓', v), fail: v => end('fail', '✗', v), warn: v => end('warn', '!', v) };
+  }
+  function line(cls, text) {
+    const el = document.createElement('p'); el.className = cls; el.textContent = text; pipe.appendChild(el);
+    if (!reduced.matches) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return el;
+  }
+
+  function send(attend, name) {
     const R = C.rsvp || {};
-    if (!R.action || !R.nameEntry) { done(); return; }
+    if (!R.action || !R.nameEntry) return Promise.resolve();   // no form configured: confirm locally
     const body = new URLSearchParams();
     // no "Tham dự" question in the form: mark a decline in the name so it can't be read as a yes
     body.set(R.nameEntry, !attend && !R.answerEntry ? name + ' (không tham dự)' : name);
     if (R.guestEntry) body.set(R.guestEntry, guest);
     if (R.answerEntry) body.set(R.answerEntry, attend ? 'Có' : 'Không');
-    sending = true; yes.disabled = no.disabled = true; err.style.display = 'none';
-    result.textContent = '> Đang gửi ...';
     // Google Forms has no CORS: the reply is opaque, so "no network error" counts as sent
-    fetch(R.action, { method: 'POST', mode: 'no-cors', body: body })
-      .then(done)
-      .catch(() => { result.textContent = ''; err.style.display = 'block'; yes.disabled = no.disabled = false; })
-      .finally(() => { sending = false; });
+    return fetch(R.action, { method: 'POST', mode: 'no-cors', body: body });
+  }
+
+  async function answer(attend) {
+    if (sending) return;
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.classList.add('invalid'); nameEl.focus(); return; }
+    nameEl.classList.remove('invalid');
+    sending = true; yes.disabled = no.disabled = true; err.style.display = 'none'; result.textContent = '';
+    const wait = ms => reduced.matches ? Promise.resolve() : sleep(ms);
+    pipe.textContent = ''; pipe.hidden = false;
+    line('pl-cmd', '$ ./rsvp.sh ' + (attend ? '--yes' : '--no'));
+
+    const s1 = addStep('kiểm tra tên khách'); await wait(380); s1.ok(name);
+    const s2 = addStep('gửi xác nhận');
+    try { await Promise.all([send(attend, name), wait(450)]); }
+    catch (e) {
+      s2.fail('LỖI MẠNG');
+      err.style.display = 'block'; yes.disabled = no.disabled = false; sending = false;
+      return;
+    }
+    s2.ok('OK');
+
+    if (attend) {
+      const s3 = addStep('đặt chỗ ở buổi lễ'); await wait(420); s3.ok('OK');
+      const s4 = addStep('deploy: ' + name + ' → ' + when.day); await wait(520); s4.ok(when.time);
+      await wait(150);
+      line('build-ok', 'BUILD SUCCESSFUL 🎉');
+      if (!reduced.matches) codeConfetti(yes);
+      result.textContent = '> Đã ghi nhận: ' + name + ' sẽ tham dự ✓';
+    } else {
+      const s3 = addStep('deploy: ' + name + ' → ' + when.day); await wait(420); s3.warn('huỷ');
+      line('build-cancel', '⚠ deploy bị huỷ: hẹn gặp ' + name + ' dịp khác ♥');
+      result.textContent = '> Đã ghi nhận. Cảm ơn ' + name + ' ♥';
+    }
+    nameEl.readOnly = true; sending = false;
+  }
+
+  /* code confetti: brackets, semicolons and bits burst out of the button */
+  function codeConfetti(fromEl) {
+    const cv = document.createElement('canvas'); cv.id = 'codeConfetti'; cv.className = 'code-confetti'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const r = fromEl.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    const CH = ['{', '}', '[', ']', '<', '/', '>', ';', '0', '1', '=>', '()', '#', '$', '*', '&&'];
+    const COL = ['#3fdc7a', '#ffb547', '#5cc8ff', '#ff6b6b', '#e6edf3'];
+    const parts = Array.from({ length: 110 }, () => {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3, v = 5 + Math.random() * 9;
+      return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+        s: 12 + Math.random() * 10, c: CH[Math.floor(Math.random() * CH.length)], col: COL[Math.floor(Math.random() * COL.length)] };
+    });
+    const DUR = 2300, t0 = performance.now();
+    (function frame(now) {
+      const t = now - t0, fade = Math.max(0, Math.min(1, (DUR - t) / 500));
+      g.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.vy += 0.28; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        g.save(); g.globalAlpha = fade; g.translate(p.x, p.y); g.rotate(p.r);
+        g.font = '700 ' + p.s + 'px "JetBrains Mono", monospace'; g.fillStyle = p.col; g.fillText(p.c, 0, 0); g.restore();
+      }
+      if (t < DUR) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
   }
   yes.addEventListener('click', () => answer(true));
   no.addEventListener('click', () => answer(false));
