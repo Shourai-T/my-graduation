@@ -47,26 +47,11 @@
   });
 
   // ceremony time in Vietnam, whatever the visitor's timezone
-  const start = new Date(C.ceremony.datetime), end = new Date(start.getTime() + (C.ceremony.durationHours || 3) * 36e5);
+  const start = new Date(C.ceremony.datetime);
   const vn = new Date(start.getTime() + (7 * 60 + start.getTimezoneOffset()) * 6e4), p2 = n => String(n).padStart(2, '0');
   $('teaser').textContent = '> ' + p2(vn.getDate()) + '.' + p2(vn.getMonth() + 1) + ' · ' + p2(vn.getHours()) + ':' + p2(vn.getMinutes())
     + (C.ceremony.venueShort ? ' · ' + C.ceremony.venueShort : '');
 
-  // add to calendar: Google Calendar link + an .ics file for phone calendars
-  const utc = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const title = 'Lễ Tốt Nghiệp — ' + C.graduate.name, where = C.ceremony.venue + ', ' + C.ceremony.address;
-  const gcal = new URL('https://calendar.google.com/calendar/render');
-  gcal.searchParams.set('action', 'TEMPLATE'); gcal.searchParams.set('text', title);
-  gcal.searchParams.set('dates', utc(start) + '/' + utc(end)); gcal.searchParams.set('location', where);
-  gcal.searchParams.set('details', 'Thiệp mời: ' + location.origin + location.pathname);
-  $('calGoogle').href = gcal.toString();
-  const esc = t => t.replace(/([,;\\])/g, '\\$1');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//graduation.sh//VI', 'BEGIN:VEVENT',
-    'UID:' + utc(start) + '-graduation@' + (location.hostname || 'local'), 'DTSTAMP:' + utc(new Date()),
-    'DTSTART:' + utc(start), 'DTEND:' + utc(end), 'SUMMARY:' + esc(title), 'LOCATION:' + esc(where),
-    'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'END:VALARM',
-    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  $('calIcs').href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
 
   /* photo: shown as ASCII art first, then decoded row by row into the real image (see decodePhoto) */
   let photoImg = null;

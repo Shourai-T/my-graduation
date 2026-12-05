@@ -8,7 +8,7 @@ Chỉ sửa **`config.js`**: tên, ngành, ngày giờ, địa điểm, số li�
 Những dòng ghi `(tạm)` là nội dung mẫu.
 
 - Lời nhắn: `message` (mỗi phần tử là một đoạn; `{guest}` = tên khách). Để `[]` để ẩn phần này.
-- Ngày giờ: `ceremony.datetime` (cho đếm ngược và lịch), `dateLabel`, `timeLabel`, `venueShort` (dòng giới thiệu ở màn mở đầu).
+- Ngày giờ: `ceremony.datetime` (cho đồng hồ đếm ngược), `dateLabel`, `timeLabel`, `venueShort` (dòng giới thiệu ở màn mở đầu).
 - Ảnh xem trước khi gửi link (Zalo/Messenger): `og.png` và các thẻ `og:` trong `index.html` — sửa tay nếu đổi tên, ngày hoặc địa chỉ trang.
 - Ảnh: bỏ vào `images/` rồi điền `photo: 'images/ten-anh.jpg'`.
 - Nhạc: bỏ vào `audio/` rồi điền `music: 'audio/ten-nhac.m4a'` (nhạc bật khi khách bấm Enter).

@@ -1,5 +1,4 @@
-// Review fixes: personal note, calendar, tappable phones, opening teaser, date/time lines, name size, parking, link preview
-// calendar times: 13:00–16:00 Vietnam time = 06:00–09:00 UTC
+// Review fixes: personal note, tappable phones, opening teaser, date/time lines, name size, parking, link preview
 export default [
   {
     name: 'personal note from config prints after the invitation, readable',
@@ -24,23 +23,16 @@ export default [
     code: async () => !document.getElementById('s-note'),
   },
   {
-    name: 'time section: date and time on their own lines, plus Google Calendar and .ics buttons',
+    name: 'time section: date and time on their own lines, no calendar buttons',
     reducedMotion: true,
-    expect: { dateLine: true, timeLine: true, gcal: true, ics: true, taps: true },
+    expect: { dateLine: true, timeLine: true, noCal: true },
     code: async () => {
       document.getElementById('enterBtn').click(); await sleep(100);
       const C = window.CONFIG.ceremony;
-      const g = document.getElementById('calGoogle'), i = document.getElementById('calIcs');
-      const u = g ? new URL(g.href) : null;
-      let ics = '';
-      if (i) ics = await (await fetch(i.href)).text();
       return {
         dateLine: document.getElementById('dateLine')?.textContent.trim() === C.dateLabel,
         timeLine: document.getElementById('timeLine')?.textContent.trim() === C.timeLabel,
-        gcal: !!u && u.hostname === 'calendar.google.com' && u.searchParams.get('dates') === '20261227T060000Z/20261227T090000Z'
-          && u.searchParams.get('location').includes(C.address) && g.target === '_blank',
-        ics: !!i && i.getAttribute('download').endsWith('.ics') && /BEGIN:VEVENT/.test(ics) && ics.includes('DTSTART:20261227T060000Z') && ics.includes('DTEND:20261227T090000Z'),
-        taps: !!g && !!i && g.offsetHeight >= 44 && i.offsetHeight >= 44,
+        noCal: !document.querySelector('#calGoogle, #calIcs, .cal') && !/calendar/i.test(document.getElementById('s-time').textContent),
       };
     },
   },
