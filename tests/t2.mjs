@@ -36,7 +36,7 @@ export default [
         time: t('s-time').includes(C.ceremony.timeLabel),
         place: t('s-place').includes(C.ceremony.venue) && t('s-place').includes(C.ceremony.address)
           && document.querySelector('#s-place a').href === C.ceremony.mapUrl,
-        parking: !C.parking.length ? rows.length === 1 && /đang cập nhật/.test(rows[0].textContent) && !rows[0].querySelector('a') : rows.length === C.parking.length && rows.every((r, i) => r.textContent.includes(C.parking[i].name)
+        parking: !C.parking.length ? !document.getElementById('s-parking') : rows.length === C.parking.length && rows.every((r, i) => r.textContent.includes(C.parking[i].name)
           && r.querySelector('a').href === C.parking[i].mapUrl && r.querySelector('a').target === '_blank'
           && r.querySelector('a').rel.includes('noopener')),
         contact: C.contacts.every(c => t('s-exit').includes(c.phone)),

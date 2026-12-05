@@ -1,5 +1,4 @@
 // Opening: boot screen + Enter; Enter prints every section in order; no-JS shows everything
-const ORDER = ['s-invite', 's-photo', 's-time', 's-uptime', 's-place', 's-parking', 's-rsvp', 's-exit'];
 export default [
   {
     name: 'before Enter: boot lines, title, prompt and Enter button visible; sections hidden',
@@ -10,20 +9,22 @@ export default [
         boot: vis(document.getElementById('boot')),
         title: /Lễ Tốt Nghiệp/.test(document.getElementById('title')?.textContent ?? ''),
         enter: vis(document.getElementById('enterBtn')) && document.getElementById('enterBtn').offsetHeight >= 48,
-        hidden: [...document.querySelectorAll('#out .sec')].length === 8 && [...document.querySelectorAll('#out .sec')].every(s => !vis(s)),
+        hidden: [...document.querySelectorAll('#out .sec')].length >= 7 && [...document.querySelectorAll('#out .sec')].every(s => !vis(s)),
       };
     },
   },
   {
-    name: 'Enter (reduced motion): button goes away, all 8 sections print instantly in order',
+    name: 'Enter (reduced motion): button goes away, every section prints instantly in order',
     reducedMotion: true,
-    expect: { order: ['s-invite', 's-photo', 's-time', 's-uptime', 's-place', 's-parking', 's-rsvp', 's-exit'], allShown: true, btnGone: true, cmdsTyped: true },
+    expect: { order: true, allShown: true, btnGone: true, cmdsTyped: true },
     code: async () => {
       document.getElementById('enterBtn').click();
       await sleep(150);
       const secs = [...document.querySelectorAll('#out .sec')];
       return {
-        order: secs.map(s => s.id),
+        // the note and parking sections only exist when config.js has a message / parking spots
+        order: secs.map(s => s.id).join() === ['s-invite', ...(window.CONFIG.message?.length ? ['s-note'] : []), 's-photo', 's-time', 's-uptime', 's-place',
+          ...(window.CONFIG.parking.length ? ['s-parking'] : []), 's-rsvp', 's-exit'].join(),
         allShown: secs.every(s => getComputedStyle(s).display !== 'none' && s.classList.contains('printed')),
         btnGone: getComputedStyle(document.getElementById('enterBtn')).display === 'none',
         cmdsTyped: secs.every(s => s.querySelector('.cmd-text').textContent === s.dataset.cmd),
@@ -57,7 +58,7 @@ export default [
     name: 'without JavaScript every section is readable',
     noJS: true,
     expect: true,
-    code: async () => [...document.querySelectorAll('#out .sec')].length === 8
+    code: async () => [...document.querySelectorAll('#out .sec')].length >= 8
       && [...document.querySelectorAll('#out .sec')].every(s => getComputedStyle(s).display !== 'none'),
   },
 ];

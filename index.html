@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Thiệp mời tốt nghiệp</title>
   <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="13:00 · Chủ Nhật, 27/12/2026 · Trường ĐH Giao thông Vận tải TP.HCM. Bấm để mở thiệp.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Thiệp mời Lễ Tốt Nghiệp — Nguyễn Anh Tuấn">
+  <meta property="og:description" content="13:00 · Chủ Nhật, 27/12/2026 · Trường ĐH Giao thông Vận tải TP.HCM. Bấm để mở thiệp.">
+  <meta property="og:image" content="https://shourai-t.github.io/my-graduation/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,9 +31,6 @@
       <p class="muted">Đang khởi động graduation.sh ...</p>
       <p><span class="ok">[ OK ]</span> Tải 4 năm đại học</p>
       <p><span class="ok">[ OK ]</span> Bảo vệ đồ án</p>
-      <pre class="doodle" aria-hidden="true">   _/\_
-  (____)
-    ||</pre>
       <div id="title" class="title">
         <p class="sr-only">graduation.sh v2026</p>
         <pre class="banner cyan" aria-hidden="true">                     _             _   _                   _
@@ -36,6 +41,7 @@
  |___/</pre>
         <p class="ver" aria-hidden="true"><span class="muted">build</span> <span class="amber">v2026</span></p>
         <h1><span class="green">Lễ Tốt Nghiệp</span> <span class="amber">2026</span></h1>
+        <p id="teaser" class="teaser">&gt; 27.12 · 13:00 · UTH</p>
       </div>
       <p id="prompt" class="prompt"><span class="ps">$</span> <span class="cyan">sudo</span> graduate --guest "<span data-guest>Bạn</span>"<span class="cursor" aria-hidden="true"></span></p>
       <button id="enterBtn" class="btn btn-enter" type="button"><span class="key">[ Enter ]</span> Mở thiệp</button>
@@ -56,6 +62,11 @@
         </div>
       </section>
 
+      <section id="s-note" class="sec" data-cmd="cat loi-nhan.txt">
+        <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">cat loi-nhan.txt</span></p>
+        <div class="res"><div id="note" class="note"></div></div>
+      </section>
+
       <section id="s-photo" class="sec" data-cmd="open anh-tot-nghiep.jpg">
         <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">open anh-tot-nghiep.jpg</span></p>
         <div class="res">
@@ -69,7 +80,14 @@
 
       <section id="s-time" class="sec" data-cmd="cat thoi-gian.txt">
         <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">cat thoi-gian.txt</span></p>
-        <div class="res"><p class="big amber bold" data-fill="ceremony.timeLabel">13:00 · Chủ Nhật, 27/12/2026</p></div>
+        <div class="res">
+          <p id="dateLine" class="big amber bold" data-fill="ceremony.dateLabel">Chủ Nhật, 27/12/2026</p>
+          <p id="timeLine" class="big amber bold" data-fill="ceremony.timeLabel">13:00</p>
+          <div class="cal">
+            <a id="calGoogle" class="btn btn-link" href="#" target="_blank" rel="noopener">[ Thêm vào Google Calendar ↗ ]</a>
+            <a id="calIcs" class="btn btn-link" href="#" download="le-tot-nghiep.ics">[ Lưu vào lịch điện thoại (.ics) ]</a>
+          </div>
+        </div>
       </section>
 
       <section id="s-uptime" class="sec" data-cmd="uptime --until le-tot-nghiep">
@@ -112,7 +130,7 @@
         <p class="cmdline"><span class="ps">$</span> <span class="cmd-text">exit</span></p>
         <div class="res">
           <p class="big">Hẹn gặp <span data-guest>Bạn</span> tại buổi lễ! <span class="red">♥</span></p>
-          <p id="contacts" class="muted">Liên hệ: 0788 713 056 (Tuấn) · 0786 913 373 (Liên)</p>
+          <div id="contacts" class="muted">Liên hệ: 0788 713 056 (Tuấn) · 0786 913 373 (Liên)</div>
           <p class="muted small italic">Process completed with exit code 0</p>
         </div>
       </section>
