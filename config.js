@@ -24,7 +24,7 @@ window.CONFIG = {
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Tr%C6%B0%E1%BB%9Dng%20%C4%90%E1%BA%A1i%20h%E1%BB%8Dc%20Giao%20th%C3%B4ng%20V%E1%BA%ADn%20t%E1%BA%A3i%20TP.HCM%2C%2002%20V%C3%B5%20Oanh%2C%20Th%E1%BA%A1nh%20M%E1%BB%B9%20T%C3%A2y%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh',
   },
 
-  // lời nhắn của bạn (BẢN NHÁP do Claude soạn — sửa lại theo giọng của bạn). {guest} = tên khách trên link.
+  // lời nhắn của bạn. {guest} = tên khách trên link.
   // Để [] nếu không muốn có phần lời nhắn.
   message: [
     'Bốn năm ở UTH, mình viết không biết bao nhiêu dòng code — nhưng những dòng đáng nhớ nhất là do mọi người cùng viết với mình.',
