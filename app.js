@@ -165,11 +165,17 @@
     let text = '';
     try {
       const d = g.getImageData(0, 0, COLS, ROWS).data, RAMP = ' .:-=+*#%@';
+      const lum = new Float32Array(COLS * ROWS);
+      for (let i = 0; i < lum.length; i++) lum[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255;
+      // stretch contrast between the 2nd and 98th percentile, so dark (night) photos still read clearly
+      const sorted = Float32Array.from(lum).sort();
+      const lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.floor(sorted.length * 0.98)];
+      const span = Math.max(0.04, hi - lo);
       for (let y = 0; y < ROWS; y++) {
         let line = '';
         for (let x = 0; x < COLS; x++) {
-          const k = (y * COLS + x) * 4, lum = (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255;
-          line += RAMP[Math.min(RAMP.length - 1, Math.floor(lum * RAMP.length))];
+          const v = Math.min(1, Math.max(0, (lum[y * COLS + x] - lo) / span));
+          line += RAMP[Math.min(RAMP.length - 1, Math.floor(Math.pow(v, 0.8) * RAMP.length))];
         }
         text += line + '\n';
       }

@@ -42,10 +42,25 @@ export default [
   {
     name: 'no photo configured: empty frame placeholder, no ASCII, no status line',
     reducedMotion: true,
+    config: { photo: '' },
     expect: { placeholder: true, noAscii: true },
     code: async () => {
       document.getElementById('enterBtn').click(); await sleep(200);
       return { placeholder: /\[ ảnh \]/.test(document.getElementById('photoFrame').textContent), noAscii: !document.getElementById('asciiPhoto') || !document.getElementById('asciiPhoto').textContent };
+    },
+  },
+  {
+    name: 'a dark photo (night shot) still gives a clear ASCII figure: contrast is stretched',
+    config: { photo: 'tests/fixtures/portrait-dark.jpg', speed: 0.3 },
+    expect: { levels: true, filled: true },
+    code: async () => {
+      document.getElementById('enterBtn').click();
+      let pre = null;
+      for (let i = 0; i < 200 && !(pre = document.getElementById('asciiPhoto')); i++) await sleep(50);
+      if (!pre) return {};
+      const t = pre.textContent.replace(/\n/g, '');
+      const ink = [...t].filter(c => c !== ' ').length / t.length;
+      return { levels: new Set(t).size >= 7, filled: ink > 0.35 };
     },
   },
 ];

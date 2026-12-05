@@ -30,7 +30,7 @@ window.CONFIG = {
   parking: [],   // chưa có thông tin bãi giữ xe gần trường
 
   // ảnh tốt nghiệp, ví dụ 'images/anh-tot-nghiep.jpg'. Để trống = khung ảnh trống.
-  photo: '',
+  photo: 'images/anh-tot-nghiep.jpg',   // ảnh tạm (chưa phải ảnh mặc lễ phục)
 
   // nhạc nền, ví dụ 'audio/nhac-nen.m4a'. Để trống = không có nhạc, ẩn nút [♪].
   music: '',
