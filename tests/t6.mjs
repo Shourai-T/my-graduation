@@ -19,7 +19,7 @@ export default [
       const drawing = lit > 20;
       const firstSecBefore = document.getElementById('s-invite').classList.contains('printed');
       let nameResolved = false;
-      for (let i = 0; i < 40 && !nameResolved; i++) { await sleep(100); nameResolved = document.getElementById('rainName')?.textContent === 'Cả nhà Mời'; }
+      for (let i = 0; i < 40 && !nameResolved; i++) { await sleep(100); nameResolved = document.getElementById('rainName')?.textContent === 'Mời Cả nhà'; }
       for (let i = 0; i < 40 && document.getElementById('rain') && getComputedStyle(document.getElementById('rain')).display !== 'none'; i++) await sleep(100);
       const gone = !document.getElementById('rain') || getComputedStyle(document.getElementById('rain')).display === 'none';
       await sleep(300);

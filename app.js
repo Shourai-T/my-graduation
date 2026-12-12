@@ -243,7 +243,7 @@
     const pc = document.querySelector('#prompt .cursor'); if (pc) pc.remove();
     playMusic();
     if (reduced.matches) printAll();
-    else codeRain(guest + ' Mời').then(printAll);
+    else codeRain('Mời ' + guest).then(printAll);
   }
   $('enterBtn').addEventListener('click', open);
   document.addEventListener('keydown', e => {
