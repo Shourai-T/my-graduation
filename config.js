@@ -26,9 +26,8 @@ window.CONFIG = {
   // lời nhắn của bạn. {guest} = tên khách trên link.
   // Để [] nếu không muốn có phần lời nhắn.
   message: [
-    'Bốn năm ở UTH, mình viết không biết bao nhiêu dòng code — nhưng những dòng đáng nhớ nhất là do mọi người cùng viết với mình.',
-    'Cảm ơn gia đình, thầy cô và bạn bè đã luôn ở đó, kể cả những đêm debug đến sáng.',
-    'Ngày tốt nghiệp sẽ trọn vẹn hơn khi có {guest} ở bên. — Tuấn',
+    'Sau 4 năm, cuối cùng code cũng chạy, và mình cũng ra trường.',
+    '{guest} rảnh thì ghé chơi, chụp với mình vài tấm hình nhé. — Tuấn',
   ],
 
   contacts: [

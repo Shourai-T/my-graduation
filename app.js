@@ -138,7 +138,7 @@
       const CH = '01{}[]<>/\\;:=+-*#$%&abcdef0123456789';
       const rnd = () => CH[Math.floor(Math.random() * CH.length)];
       g.font = '600 ' + FS + 'px "JetBrains Mono", monospace'; g.textBaseline = 'top';
-      label.style.fontSize = Math.min(46, (W - 48) / (Math.max(4, name.length) * 0.6)) + 'px';
+      label.style.fontSize = Math.max(20, Math.min(46, (W - 66) / (Math.max(4, name.length) * 0.6))) + 'px';   // 66 = side gaps, padding and border
       const RAIN = 2600 * SPEED, START = 700 * SPEED, STEP = Math.min(90, 900 / Math.max(1, name.length)) * SPEED;
       const t0 = performance.now();
       (function frame(now) {
@@ -243,7 +243,7 @@
     const pc = document.querySelector('#prompt .cursor'); if (pc) pc.remove();
     playMusic();
     if (reduced.matches) printAll();
-    else codeRain(guest).then(printAll);
+    else codeRain(guest + ' Mời').then(printAll);
   }
   $('enterBtn').addEventListener('click', open);
   document.addEventListener('keydown', e => {
