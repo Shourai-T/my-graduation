@@ -15,7 +15,7 @@ window.CONFIG = {
   ceremony: {
     datetime: '2026-12-27T13:00:00+07:00',    // giờ Việt Nam, dùng cho đồng hồ đếm ngược
     dateLabel: 'Chủ Nhật, 27/12/2026',
-    timeLabel: '13:00',
+    timeLabel: '13:00 – 14:30',
     countdownFrom: '2026-11-15T00:00:00+07:00', // mốc 0% của thanh tiến trình
     venue: 'Trường Đại học Giao thông Vận tải TP.HCM',
     venueShort: 'UTH',                        // tên ngắn cho dòng giới thiệu ở màn mở đầu
