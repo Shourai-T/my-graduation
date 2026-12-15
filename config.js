@@ -26,9 +26,9 @@ window.CONFIG = {
   // lời nhắn của bạn. {guest} = tên khách trên link.
   // Để [] nếu không muốn có phần lời nhắn.
   message: [
-    'Cảm ơn gia đình và bạn bè đã đồng hành cùng mình suốt 4 năm qua.',
-    'Sự hiện diện của {guest} tại buổi lễ là niềm vinh hạnh của mình.',
-    'Mình cùng chụp một tấm hình để lưu giữ kỷ niệm nhé! — Tuấn',
+    'Cảm ơn gia đình và bạn bè đã đồng hành cùng tui suốt 4 năm qua.',
+    'Sự hiện diện của {guest} tại buổi lễ là niềm vinh hạnh của Atung.',
+    'Mong là {guest} đến dự và cùng nhau chụp 1 tấm hình để lưu giữ kỷ niệm nghen!!! — Tuấn aka Atung',
   ],
 
   contacts: [
